@@ -17,8 +17,8 @@ Laravel Socialite helper to **generate and auto-refresh** the Apple Sign-In clie
 | | Version |
 |---|---|
 | PHP | ^8.3 |
-| Laravel | ^11.0 |
-| lcobucci/jwt | ^4.1 \| ^5.0 |
+| Laravel | ^12.0 |
+| lcobucci/jwt | ^5.6|
 
 ---
 
