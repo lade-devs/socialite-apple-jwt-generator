@@ -130,7 +130,7 @@ class AppleKeyGenerate extends Command
         if (! Storage::disk('local')->exists($authKeyFilename)) {
             $this->error(
                 "{$authKeyFilename} — file not found in the local storage driver path ("
-                . config('filesystems.disks.local.root') . ').'
+                    . config('filesystems.disks.local.root') . ').'
             );
 
             return null;
@@ -194,15 +194,23 @@ class AppleKeyGenerate extends Command
             return;
         }
 
-        // Values containing spaces must be quoted
         if (str_contains($value, ' ')) {
             $value = '"' . $value . '"';
         }
 
-        $existing = $this->getExistingEnvValue($contents, $key);
+        $pattern = '/^' . preg_quote($key, '/') . '=.*/m';
 
-        if ($existing !== '') {
-            $contents = str_replace("{$key}={$existing}", "{$key}={$value}", $contents);
+        if (preg_match($pattern, $contents)) {
+            // Replace ALL occurrences, keeping only one
+            $replaced = 0;
+            $contents = preg_replace_callback($pattern, function () use ($key, $value, &$replaced) {
+                $replaced++;
+                return $replaced === 1 ? "{$key}={$value}" : ''; // blank out duplicates
+            }, $contents);
+
+            // Clean up blank lines left by removed duplicates
+            $contents = preg_replace('/^\s*[\r\n]/m', '', $contents);
+
             $this->info("Updated  {$key}.");
         } else {
             $contents .= PHP_EOL . "{$key}={$value}";
