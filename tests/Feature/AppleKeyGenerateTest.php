@@ -8,14 +8,14 @@ use LadeDevs\Apple\Tests\TestCase;
 class AppleKeyGenerateTest extends TestCase
 {
     /** @test */
-    public function it_is_registered_as_an_artisan_command(): void
+    public function test_it_is_registered_as_an_artisan_command(): void
     {
         $this->artisan('socialite:apple --help')
             ->assertExitCode(0);
     }
 
     /** @test */
-    public function it_fails_when_auth_key_file_is_missing(): void
+    public function test_it_fails_when_auth_key_file_is_missing(): void
     {
         Storage::fake('local');
 
@@ -25,7 +25,7 @@ class AppleKeyGenerateTest extends TestCase
     }
 
     /** @test */
-    public function it_fails_validation_when_redirect_is_not_a_url(): void
+    public function test_it_fails_validation_when_redirect_is_not_a_url(): void
     {
         config(['services.apple.redirect' => 'not-a-url']);
 
@@ -36,7 +36,7 @@ class AppleKeyGenerateTest extends TestCase
     }
 
     /** @test */
-    public function it_fails_validation_when_interval_exceeds_180_days(): void
+    public function test_it_fails_validation_when_interval_exceeds_180_days(): void
     {
         config(['services.apple.refresh_token_interval_days' => 181]);
 
@@ -47,7 +47,7 @@ class AppleKeyGenerateTest extends TestCase
     }
 
     /** @test */
-    public function service_provider_is_loaded(): void
+    public function test_service_provider_is_loaded(): void
     {
         $providers = array_map(
             fn ($p) => is_object($p) ? get_class($p) : $p,
