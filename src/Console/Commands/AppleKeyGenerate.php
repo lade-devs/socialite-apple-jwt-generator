@@ -5,6 +5,7 @@ namespace LadeDevs\Apple\Console\Commands;
 use DateTimeImmutable;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Lcobucci\JWT\Configuration;
@@ -118,7 +119,7 @@ class AppleKeyGenerate extends Command
 
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $error) {
-                $this->error($error);
+                $this->reportError($error);
             }
 
             return null;
@@ -128,7 +129,7 @@ class AppleKeyGenerate extends Command
         $authKeyFilename = config('services.apple.auth_key');
 
         if (! Storage::disk('local')->exists($authKeyFilename)) {
-            $this->error(
+            $this->reportError(
                 "{$authKeyFilename} — file not found in the local storage driver path ("
                     . config('filesystems.disks.local.root') . ').'
             );
@@ -155,7 +156,7 @@ class AppleKeyGenerate extends Command
 
             return $token->toString();
         } catch (\Throwable $e) {
-            $this->error('JWT generation failed: ' . $e->getMessage());
+            $this->reportError('JWT generation failed: ' . $e->getMessage());
 
             return null;
         }
@@ -190,7 +191,7 @@ class AppleKeyGenerate extends Command
         $contents = file_get_contents($envPath);
 
         if ($contents === false) {
-            $this->error("Could not read .env file at {$envPath}.");
+            $this->reportError("Could not read .env file at {$envPath}.");
             return;
         }
 
@@ -233,5 +234,11 @@ class AppleKeyGenerate extends Command
         }
 
         return '';
+    }
+
+    protected function reportError(string $message): void
+    {
+        $this->error($message);
+        Log::error('[socialite:apple] ' . $message);
     }
 }
